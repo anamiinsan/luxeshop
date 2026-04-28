@@ -1,9 +1,12 @@
-const express = require('express');
-const router = express.Router();
-const { getProducts, getProductById, seedProducts } = require('../controllers/productController');
-
-router.get('/', getProducts);
-router.get('/seed', seedProducts);
-router.get('/:id', getProductById);
-
-module.exports = router;
+{
+  "name": "luxeshop",
+  "version": "1.0.0",
+  "description": "E-commerce backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
