@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuxeShop — Premium Products</title>
+  <link rel="stylesheet" href="styles/main.css" />
+  <style>
+    .hero {
+      min-height: 88vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(232,201,122,0.08) 0%, transparent 70%),
+                  radial-gradient(ellipse 50% 50% at 10% 80%, rgba(100,80,200,0.06) 0%, transparent 60%);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 680px; }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 32px;
+      height: 1.5px;
+      background: var(--accent);
+    }
+    .hero h1 {
+      font-family: var(--font-heading);
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      line-height: 1.1;
+      font-weight: 700;
+      margin-bottom: 24px;
+      letter-spacing: -1px;
+    }
+    .hero h1 em { color: var(--accent); font-style: normal; }
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-bottom: 40px;
+      max-width: 480px;
+      line-height: 1.7;
+    }
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-deco {
+      position: absolute;
+      right: -60px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .hero-deco::after {
+      content: '';
+      position: absolute;
+      inset: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+    }
+    .stats-bar {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 0;
+    }
+    .stats-inner {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .stat { text-align: center; }
+    .stat-number { font-family: var(--font-heading); font-size: 2rem; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+    .section { padding: 80px 0; }
+    .section-header { margin-bottom: 48px; }
+    .section-header h2 { font-family: var(--font-heading); font-size: 2.2rem; font-weight: 700; margin-bottom: 8px; }
+    .section-header p { color: var(--muted); }
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .product-card:hover {
+      border-color: rgba(232,201,122,0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+    }
+    .card-img {
+      height: 220px;
+      overflow: hidden;
+      background: var(--bg3);
+      position: relative;
+    }
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s;
+    }
+    .product-card:hover .card-img img { transform: scale(1.05); }
+    .card-body { padding: 20px; }
+    .card-category { font-size: 0.75rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .card-name { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; line-height: 1.3; }
+    .card-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.5; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .card-price { font-size: 1.25rem; font-weight: 700; color: var(--accent); font-family: var(--font-heading); }
+    .card-price::before { content: '₹'; font-size: 0.85em; }
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .cat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cat-card:hover { border-color: rgba(232,201,122,0.3); background: var(--bg3); transform: translateY(-2px); }
+    .cat-icon { font-size: 2rem; margin-bottom: 12px; }
+    .cat-name { font-weight: 600; font-size: 0.9rem; }
+    .cat-count { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <nav id="main-nav"></nav>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-eyebrow">New Season Collection</div>
+        <h1>Discover <em>Premium</em><br>Products for You</h1>
+        <p>Curated selection of top-tier electronics, fashion, home goods and sports gear. Quality you can trust.</p>
+        <div class="hero-actions">
+          <a href="products.html"><button class="btn btn-primary" style="font-size:1rem;padding:14px 32px;">Shop Now →</button></a>
+          <a href="register.html" id="hero-cta-register"><button class="btn btn-outline" style="font-size:1rem;padding:14px 32px;">Join Free</button></a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-deco"></div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="container">
+      <div class="stats-inner">
+        <div class="stat"><div class="stat-number">500+</div><div class="stat-label">Products</div></div>
+        <div class="stat"><div class="stat-number">10K+</div><div class="stat-label">Customers</div></div>
+        <div class="stat"><div class="stat-number">4.9★</div><div class="stat-label">Avg Rating</div></div>
+        <div class="stat"><div class="stat-number">Free</div><div class="stat-label">Shipping ₹1000+</div></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Featured Products</h2>
+        <p>Handpicked items just for you</p>
+      </div>
+      <div id="featured-grid" class="featured-grid">
+        <div class="spinner"></div>
+      </div>
+      <div style="text-align:center;margin-top:40px;">
+        <a href="products.html"><button class="btn btn-ghost" style="font-size:.95rem;padding:12px 32px;">View All Products →</button></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-header">
+        <h2>Shop by Category</h2>
+        <p>Find what you're looking for</p>
+      </div>
+      <div class="categories-grid">
+        <div class="cat-card" onclick="goCategory('Electronics')">
+          <div class="cat-icon">⚡</div>
+          <div class="cat-name">Electronics</div>
+          <div class="cat-count">Headphones, Keyboards & more</div>
+        </div>
+        <div class="cat-card" onclick="goCategory('Fashion')">
+          <div class="cat-icon">👗</div>
+          <div class="cat-name">Fashion</div>
+          <div class="cat-count">Watches, Sunglasses & more</div>
+        </div>
+        <div class="cat-card" onclick="goCategory('Sports')">
+          <div class="cat-icon">🏃</div>
+          <div class="cat-name">Sports</div>
+          <div class="cat-count">Shoes, Yoga & more</div>
+        </div>
+        <div class="cat-card" onclick="goCategory('Home')">
+          <div class="cat-icon">🏠</div>
+          <div class="cat-name">Home</div>
+          <div class="cat-count">Candles, Blankets & more</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2024 <strong>LuxeShop</strong>. Built with Node.js + MongoDB.</p>
+  </footer>
+
+  <script src="scripts/api.js"></script>
+  <script src="scripts/nav.js"></script>
+  <script>
+    function goCategory(cat) {
+      window.location.href = `products.html?category=${cat}`;
+    }
+
+    async function loadFeatured() {
+      try {
+        const data = await api.getProducts({ limit: 6 });
+        const grid = document.getElementById('featured-grid');
+        if (!data.products.length) { grid.innerHTML = '<p style="color:var(--muted)">No products yet. Visit <code style="color:var(--accent)">http://localhost:5000/api/products/seed</code> to seed sample data.</p>'; return; }
+        grid.innerHTML = data.products.map(p => `
+          <div class="product-card">
+            <div class="card-img" onclick="window.location.href='product-detail.html?id=${p._id}'" style="cursor:pointer"><img src="${p.imageUrl}" alt="${p.name}" loading="lazy" /></div>
+            <div class="card-body">
+              <div class="card-category">${p.category}</div>
+              <div class="card-name" onclick="window.location.href='product-detail.html?id=${p._id}'" style="cursor:pointer">${p.name}</div>
+              <div class="card-desc">${p.description}</div>
+              <div class="card-price" style="margin-bottom:12px">&#8377;${p.price.toLocaleString()}</div>
+              <div style="display:flex;gap:8px">
+                <button onclick="window.location.href='product-detail.html?id=${p._id}'" style="flex:1;padding:10px;background:var(--accent);color:#0a0a0f;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.82rem;font-family:var(--font-body)">View &amp; Buy</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        document.getElementById('featured-grid').innerHTML = `<p style="color:var(--danger)">${e.message}</p>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFeatured();
+      if (api.isLoggedIn()) {
+        document.getElementById('hero-cta-register').style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>

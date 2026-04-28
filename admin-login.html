@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product — LuxeShop</title>
+  <link rel="stylesheet" href="styles/main.css" />
+  <style>
+    .breadcrumb { padding: 20px 0; font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .breadcrumb a { color: var(--muted); }
+    .breadcrumb a:hover { color: var(--accent); }
+    .product-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; padding-bottom: 80px; align-items: start; }
+    .product-image-wrap { position: sticky; top: 88px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; aspect-ratio: 1; }
+    .product-image-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .product-name { font-family: var(--font-heading); font-size: 2.2rem; font-weight: 700; line-height: 1.15; margin-bottom: 20px; }
+    .product-price { font-family: var(--font-heading); font-size: 2rem; font-weight: 700; color: var(--accent); margin-bottom: 24px; }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+    .product-description { color: var(--muted); line-height: 1.8; font-size: 0.95rem; margin-bottom: 28px; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+    .meta-item { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .meta-item .label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; }
+    .meta-item .value { font-size: 0.9rem; font-weight: 600; }
+    .qty-row { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .qty-label { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .qty-control { display: flex; align-items: center; background: var(--bg3); border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .qty-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--text); font-size: 1.3rem; cursor: pointer; }
+    .qty-btn:hover { background: rgba(255,255,255,0.05); }
+    .qty-num { width: 44px; text-align: center; font-weight: 700; font-size: 1rem; border-left: 1px solid var(--border); border-right: 1px solid var(--border); height: 44px; line-height: 44px; }
+    .action-buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .btn-buy { flex: 1; min-width: 130px; padding: 15px 20px; background: #5acea7; color: #0a0a0f; font-size: 1rem; font-weight: 700; border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s; font-family: var(--font-body); }
+    .btn-buy:hover { background: #3db88e; transform: translateY(-2px); }
+    .btn-buy:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-cart { flex: 1; min-width: 130px; padding: 15px 20px; background: var(--accent); color: #0a0a0f; font-size: 1rem; font-weight: 700; border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s; font-family: var(--font-body); }
+    .btn-cart:hover { background: #c4973a; transform: translateY(-2px); }
+    .btn-wish { flex: 0; padding: 15px 20px; background: transparent; color: var(--accent); font-size: 1rem; font-weight: 700; border: 2px solid var(--accent); border-radius: 10px; cursor: pointer; transition: all 0.2s; font-family: var(--font-body); white-space: nowrap; }
+    .btn-wish:hover { background: rgba(232,201,122,0.1); }
+    .toast { position: fixed; bottom: 32px; right: 32px; background: #1a1a24; border: 1.5px solid #5acea7; border-radius: 12px; padding: 16px 24px; font-weight: 600; font-size: 0.9rem; color: #5acea7; z-index: 9999; transform: translateY(120px); opacity: 0; transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); max-width: 320px; }
+    .toast.show { transform: none; opacity: 1; }
+    .toast.err { border-color: #e05a5a; color: #f28a8a; }
+    .reviews-section { padding: 0 0 80px; }
+    .reviews-section h2 { font-family: var(--font-heading); font-size: 1.8rem; font-weight: 700; margin-bottom: 24px; }
+    .review-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .review-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .review-stars { color: var(--accent); margin-bottom: 8px; }
+    .review-text { font-size: 0.875rem; color: var(--muted); line-height: 1.6; margin-bottom: 12px; }
+    .review-author { font-size: 0.8rem; font-weight: 600; }
+    #loading-state { text-align: center; padding: 80px 0; }
+    #product-info { display: none; }
+    @media (max-width: 768px) { .product-layout { grid-template-columns: 1fr; gap: 28px; } .product-image-wrap { position: static; } }
+  </style>
+</head>
+<body>
+  <nav id="main-nav"></nav>
+
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a> &rsaquo;
+      <a href="products.html">Products</a> &rsaquo;
+      <span id="p-breadcrumb">...</span>
+    </div>
+
+    <div id="loading-state"><div class="spinner"></div></div>
+
+    <div id="product-info">
+      <div class="product-layout">
+
+        <div class="product-image-wrap">
+          <img id="p-img" src="" alt="" />
+        </div>
+
+        <div class="product-info-right">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+            <span class="badge" id="p-category">-</span>
+            <span style="color:#5acea7;font-size:.85rem;font-weight:600">&#9679; In Stock</span>
+          </div>
+
+          <h1 class="product-name" id="p-name">-</h1>
+          <div class="product-price" id="p-price">-</div>
+          <hr class="divider" />
+          <p class="product-description" id="p-desc">-</p>
+
+          <div class="meta-grid">
+            <div class="meta-item"><div class="label">Category</div><div class="value" id="p-cat2">-</div></div>
+            <div class="meta-item"><div class="label">Availability</div><div class="value" style="color:#5acea7">In Stock</div></div>
+            <div class="meta-item"><div class="label">Rating</div><div class="value">&#9733;&#9733;&#9733;&#9733;&#9733; 4.8</div></div>
+            <div class="meta-item"><div class="label">Reviews</div><div class="value">128 Reviews</div></div>
+          </div>
+
+          <div class="qty-row">
+            <div class="qty-label">Quantity</div>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty(-1)">&#8722;</button>
+              <div class="qty-num" id="qty-num">1</div>
+              <button class="qty-btn" onclick="changeQty(1)">&#43;</button>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button class="btn-buy" id="buy-btn" onclick="buyNow()">&#9889; Buy Now</button>
+            <button class="btn-cart" onclick="addToCart()">&#128722; Add to Cart</button>
+            <button class="btn-wish" onclick="showToast('Saved to wishlist!')">&#9825; Wishlist</button>
+          </div>
+
+          <div style="display:flex;gap:16px;font-size:.8rem;color:var(--muted);flex-wrap:wrap">
+            <span>&#128666; Free shipping on orders above Rs.1000</span>
+            <span>&#8617; Easy 30-day returns</span>
+            <span>&#128274; Secure checkout</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="reviews-section">
+        <h2>Customer Reviews</h2>
+        <div class="review-cards">
+          <div class="review-card">
+            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <div class="review-text">Absolutely love this product! Quality exceeded my expectations. Will definitely buy again.</div>
+            <div class="review-author">Priya S.</div>
+          </div>
+          <div class="review-card">
+            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+            <div class="review-text">Great value for money. Packaging was neat and delivery was fast. Highly recommend!</div>
+            <div class="review-author">Rahul M.</div>
+          </div>
+          <div class="review-card">
+            <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <div class="review-text">Perfect gift for my friend. She loved it! The build quality is top-notch.</div>
+            <div class="review-author">Anjali K.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast-box"></div>
+
+  <footer><p>&#169; 2024 <strong>LuxeShop</strong>. Built with Node.js + MongoDB.</p></footer>
+
+  <script src="scripts/api.js"></script>
+  <script src="scripts/nav.js"></script>
+  <script>
+    var qty = 1;
+    var currentProduct = null;
+    var urlParams = new URLSearchParams(window.location.search);
+    var productId = urlParams.get('id');
+
+    if (!productId) {
+      window.location.href = 'products.html';
+    }
+
+    function showToast(msg, isErr) {
+      var t = document.getElementById('toast-box');
+      t.textContent = msg;
+      t.className = 'toast' + (isErr ? ' err' : '') + ' show';
+      setTimeout(function() { t.classList.remove('show'); }, 3000);
+    }
+
+    function changeQty(d) {
+      qty = Math.max(1, qty + d);
+      document.getElementById('qty-num').textContent = qty;
+    }
+
+    function addToCart() {
+      if (!currentProduct) { showToast('Product not loaded yet', true); return; }
+      var cart = api.getCart();
+      var found = false;
+      for (var i = 0; i < cart.length; i++) {
+        if (cart[i].productId === currentProduct._id) {
+          cart[i].quantity += qty;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        cart.push({
+          productId: currentProduct._id,
+          name: currentProduct.name,
+          price: currentProduct.price,
+          quantity: qty,
+          imageUrl: currentProduct.imageUrl
+        });
+      }
+      api.setCart(cart);
+      showToast('Added ' + qty + ' item(s) to cart!');
+    }
+
+    function buyNow() {
+      if (!api.isLoggedIn()) {
+        showToast('Please login to place order', true);
+        setTimeout(function() { window.location.href = 'login.html'; }, 1400);
+        return;
+      }
+      if (!currentProduct) { showToast('Product not loaded', true); return; }
+      var btn = document.getElementById('buy-btn');
+      btn.disabled = true;
+      btn.textContent = 'Placing Order...';
+      api.placeOrder({
+        products: [{
+          productId: currentProduct._id,
+          name: currentProduct.name,
+          price: currentProduct.price,
+          quantity: qty,
+          imageUrl: currentProduct.imageUrl
+        }],
+        totalAmount: currentProduct.price * qty
+      }).then(function() {
+        showToast('Order placed! Rs.' + (currentProduct.price * qty).toLocaleString());
+        btn.textContent = 'Order Placed!';
+        setTimeout(function() {
+          btn.disabled = false;
+          btn.textContent = 'Buy Now';
+        }, 3000);
+      }).catch(function(e) {
+        showToast(e.message, true);
+        btn.disabled = false;
+        btn.textContent = 'Buy Now';
+      });
+    }
+
+    function loadProduct() {
+      api.getProduct(productId).then(function(p) {
+        currentProduct = p;
+        document.title = p.name + ' - LuxeShop';
+        document.getElementById('p-breadcrumb').textContent = p.name;
+        document.getElementById('p-img').src = p.imageUrl;
+        document.getElementById('p-img').alt = p.name;
+        document.getElementById('p-name').textContent = p.name;
+        document.getElementById('p-price').textContent = 'Rs.' + p.price.toLocaleString();
+        document.getElementById('p-desc').textContent = p.description;
+        document.getElementById('p-category').textContent = p.category;
+        document.getElementById('p-cat2').textContent = p.category;
+        document.getElementById('loading-state').style.display = 'none';
+        document.getElementById('product-info').style.display = 'block';
+      }).catch(function(err) {
+        document.getElementById('loading-state').innerHTML =
+          '<div style="padding:60px 0">' +
+          '<div style="font-size:3rem;margin-bottom:16px">Warning</div>' +
+          '<h3 style="font-family:var(--font-heading);margin-bottom:8px">Product not found</h3>' +
+          '<p style="color:var(--muted);margin-bottom:24px">' + err.message + '</p>' +
+          '<a href="products.html"><button class="btn btn-primary">Back to Products</button></a>' +
+          '</div>';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadProduct();
+    });
+  </script>
+</body>
+</html>
